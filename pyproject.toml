@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fleetwatch"
+version = "0.1.0"
+description = "Watch an AI-accelerator training cluster's node fleet and catch stragglers, ECC/silent-data-corruption signals, thermal throttling, and interconnect degradation before they poison a long distributed run."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Alex Lu", email = "alexlu2000clash@gmail.com" }]
+keywords = ["hpc", "gpu", "observability", "prometheus", "sre", "distributed-training"]
+
+dependencies = [
+    "typer>=0.9.0",
+    "prometheus_client>=0.17.0",
+]
+
+[project.optional-dependencies]
+# numpy is NOT required: detection falls back to the stdlib `statistics` module.
+fast = ["numpy>=1.21"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+fleetwatch = "fleetwatch.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

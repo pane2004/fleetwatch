@@ -1,0 +1,41 @@
+# Optional full observability stack: FleetWatch exporter -> Prometheus -> Grafana.
+# The library/CLI/simulator/tests all run WITHOUT this; it's a convenience for
+# seeing the metrics on a real dashboard.
+#
+#   docker compose up --build
+#   Prometheus  http://localhost:9090
+#   Grafana     http://localhost:3000  (admin/admin) — import grafana/fleetwatch-dashboard.json
+
+services:
+  fleetwatch:
+    build: .
+    container_name: fleetwatch
+    # Inject an ECC fault so one node is visibly unhealthy on first boot.
+    command: ["serve", "--inject", "ecc", "--port", "9477", "--nodes", "8"]
+    ports:
+      - "9477:9477"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: fleetwatch-prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - fleetwatch
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fleetwatch-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/fleetwatch-dashboard.json:/var/lib/grafana/dashboards/fleetwatch-dashboard.json:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

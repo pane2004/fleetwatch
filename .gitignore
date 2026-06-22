@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# FleetWatch local state (cordon file, etc.)
+fleetwatch_state.json
+*.state.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
